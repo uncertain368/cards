@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым 2027 годом!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060d1a;
+      --bg-center: #0c1b33;
+      --gold-light: #f7e2a8;
+      --gold-main: #d4af37;
+      --gold-dark: #997a15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 112vh;
+      background: radial-gradient(circle at 50% 42%, var(--bg-center) 0%, var(--bg-dark) 80%);
+      color: var(--gold-light);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px 96px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Фоновые звезды и созвездия */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .constellations-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .constellation-line {
+      stroke: rgba(247, 226, 168, 0.14);
+      stroke-width: 0.9;
+      stroke-dasharray: 2 2;
+    }
+
+    .constellation-star {
+      fill: var(--gold-light);
+      animation: constellationPulse var(--duration, 8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes constellationPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.95; }
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, #fffbe6 0%, var(--gold-light) 55%, transparent 100%);
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle var(--duration) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.18; transform: scale(0.85); }
+      50% { opacity: 0.9; transform: scale(1.18); }
+    }
+
+    /* Верхняя панель: заголовок и плеер у правого края экрана */
+    header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      position: relative;
+      padding: 0 8px;
+    }
+
+    .music-bar {
+      align-self: flex-end;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 12px;
+    }
+
+    .music-bar:hover {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+    }
+
+    .music-btn {
+      background: none;
+      border: none;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      font-size: 11px;
+    }
+
+    .music-note-icon {
+      display: flex;
+      align-items: center;
+      color: var(--gold-light);
+      opacity: 0.9;
+    }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .equalizer span {
+      width: 2px;
+      height: 4px;
+      background: var(--gold-main);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-bar.playing .equalizer span:nth-child(1) { animation: eq 0.6s infinite alternate; }
+    .music-bar.playing .equalizer span:nth-child(2) { animation: eq 0.4s infinite alternate 0.2s; }
+    .music-bar.playing .equalizer span:nth-child(3) { animation: eq 0.7s infinite alternate 0.1s; }
+
+    @keyframes eq {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+
+    /* Заголовок единым цветом без градиентного перепада */
+    h1 {
+      font-weight: 200;
+      font-size: clamp(1.9rem, 5.5vw, 3rem);
+      line-height: 1.2;
+      text-align: center;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      filter: drop-shadow(0 4px 18px rgba(212, 175, 55, 0.25));
+    }
+
+    /* Центральный блок: ёлка + подсказка + подпись */
+    .center-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      z-index: 2;
+      margin: auto 0;
+    }
+
+    /* Сцена с ёлкой */
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 3 / 3.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      z-index: 1;
+    }
+
+    /* Мягкое теплое сияние за ёлкой */
+    .tree-glow {
+      position: absolute;
+      width: 75%;
+      height: 75%;
+      background: radial-gradient(circle, rgba(247, 215, 130, 0.28) 0%, rgba(212, 175, 55, 0.08) 45%, transparent 70%);
+      filter: blur(22px);
+      z-index: 0;
+      animation: breatheGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes breatheGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: visible;
+      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
+    }
+
+    /* Звезда на макушке */
+    .top-star {
+      transform-origin: 150px 45px;
+      animation: starPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Интерактивные шары (5 штук) */
+    .ornament {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 3;
+      transform: translate(-50%, -50%) scale(0);
+      animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Ниточка и колпачок шара */
+    .ornament::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      height: 10px;
+      background: linear-gradient(to bottom, transparent, var(--gold-main));
+    }
+
+    .ornament::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 4px;
+      background: var(--gold-main);
+      border-radius: 1px;
+    }
+
+    @keyframes popIn {
+      to { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .ornament:hover {
+      transform: translate(-50%, -50%) scale(1.22) !important;
+      z-index: 5;
+    }
+
+    /* 1. Золотой шар */
+    .ball-1 {
+      top: 34%;
+      left: 43%;
+      animation-delay: 0.2s;
+      background: radial-gradient(circle at 30% 30%, #fff3c4, #d4af37 55%, #6e5209 100%);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.65), inset 0 0 6px rgba(255,255,255,0.6);
+    }
+
+    /* 2. Прозрачный хрустальный со звездочкой */
+    .ball-2 {
+      top: 47%;
+      left: 59%;
+      animation-delay: 0.4s;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(200, 225, 255, 0.15) 55%, rgba(247, 226, 168, 0.45) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 20px rgba(220, 240, 255, 0.5), inset 0 0 10px rgba(255, 245, 214, 0.7);
+    }
+    .ball-2 .inner-spark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffbe6;
+      font-size: 14px;
+      text-shadow: 0 0 8px #fff;
+    }
+
+    /* 3. Рубиново-красный шар */
+    .ball-3 {
+      top: 63%;
+      left: 38%;
+      animation-delay: 0.6s;
+      background: radial-gradient(circle at 30% 30%, #ff7b89, #9e1123 55%, #47040c 100%);
+      box-shadow: 0 0 18px rgba(220, 38, 65, 0.55), inset 0 0 6px rgba(255, 190, 200, 0.4);
+    }
+
+    /* 4. Жемчужно-шампань шар */
+    .ball-4 {
+      top: 72%;
+      left: 63%;
+      animation-delay: 0.8s;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #e8d5b5 60%, #8c7352 100%);
+      box-shadow: 0 0 16px rgba(245, 230, 205, 0.5);
+    }
+
+    /* 5. Изумрудно-золотой шар */
+    .ball-5 {
+      top: 85%;
+      left: 37.5%;
+      animation-delay: 1s;
+      background: radial-gradient(circle at 30% 30%, #6ee7b7, #0f6b4e 58%, #04291d 100%);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.45), inset 0 0 5px rgba(247, 226, 168, 0.5);
+    }
+
+    /* Подсказка ближе к основанию ёлки */
+    .subtitle-hint {
+      margin-top: -18px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(247, 226, 168, 0.55);
+      text-align: center;
+      z-index: 2;
+    }
+
+    /* Подпись внизу: единый каллиграфический шрифт */
+    footer {
+      z-index: 2;
+      text-align: center;
+      max-width: 520px;
+      margin-top: 0;
+    }
+
+    .signature-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .divider-diamond {
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--gold-main);
+      transform: rotate(45deg);
+      opacity: 0.7;
+    }
+
+    .signature-text {
+      font-family: 'Bad Script', cursive;
+      font-size: clamp(1.25rem, 3.8vw, 1.55rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--gold-light);
+      line-height: 1.45;
+    }
+
+    .gold-star-symbol {
+      color: var(--gold-light);
+      font-style: normal;
+      display: inline-block;
+      margin: 0 6px;
+    }
+
+    /* Модальное окно с пожеланием */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: linear-gradient(145deg, #0e1f3b 0%, #081224 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(212, 175, 55, 0.15);
+      border-radius: 20px;
+      max-width: 360px;
+      width: 100%;
+      padding: 32px 26px 26px;
+      text-align: center;
+      position: relative;
+      transform: translateY(16px) scale(0.95);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-badge {
+      font-size: 26px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .modal-body {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 300;
+      margin-bottom: 22px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Звёздное небо и созвездия -->
+  <div class="particles" id="particles">
+    <svg class="constellations-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" fill="none">
+      <!-- Созвездие Кассиопея (слева вверху) -->
+      <polyline class="constellation-line" points="95,165 130,215 172,190 205,245 250,205" />
+      <circle class="constellation-star" cx="95" cy="165" r="2.2" style="--duration: 7s; --delay: 0.5s;" />
+      <circle class="constellation-star" cx="130" cy="215" r="2.6" style="--duration: 9s; --delay: 1.8s;" />
+      <circle class="constellation-star" cx="172" cy="190" r="2" style="--duration: 6.5s; --delay: 3.1s;" />
+      <circle class="constellation-star" cx="205" cy="245" r="2.5" style="--duration: 8.5s; --delay: 0.9s;" />
+      <circle class="constellation-star" cx="250" cy="205" r="2.1" style="--duration: 7.5s; --delay: 2.4s;" />
+
+      <!-- Созвездие Большая Медведица (справа вверху) -->
+      <polyline class="constellation-line" points="735,175 785,168 825,192 862,212 868,255 928,250 924,206 862,212" />
+      <circle class="constellation-star" cx="735" cy="175" r="2.2" style="--duration: 8s; --delay: 1.1s;" />
+      <circle class="constellation-star" cx="785" cy="168" r="2.4" style="--duration: 9.5s; --delay: 2.7s;" />
+      <circle class="constellation-star" cx="825" cy="192" r="2.1" style="--duration: 7.2s; --delay: 0.3s;" />
+      <circle class="constellation-star" cx="862" cy="212" r="2" style="--duration: 8.8s; --delay: 3.5s;" />
+      <circle class="constellation-star" cx="868" cy="255" r="2.3" style="--duration: 6.8s; --delay: 1.6s;" />
+      <circle class="constellation-star" cx="928" cy="250" r="2.6" style="--duration: 9.2s; --delay: 2.1s;" />
+      <circle class="constellation-star" cx="924" cy="206" r="2.4" style="--duration: 7.8s; --delay: 4.0s;" />
+
+      <!-- Созвездие Орион (слева внизу) -->
+      <polyline class="constellation-line" points="120,620 185,635 162,705 148,712 134,719 105,785 182,795 162,705" />
+      <line class="constellation-line" x1="120" y1="620" x2="134" y2="719" />
+      <line class="constellation-line" x1="185" y1="635" x2="162" y2="705" />
+      <circle class="constellation-star" cx="120" cy="620" r="2.7" style="--duration: 8.4s; --delay: 0.7s;" />
+      <circle class="constellation-star" cx="185" cy="635" r="2.4" style="--duration: 7.6s; --delay: 2.9s;" />
+      <circle class="constellation-star" cx="162" cy="705" r="2.1" style="--duration: 9.1s; --delay: 1.4s;" />
+      <circle class="constellation-star" cx="148" cy="712" r="2.2" style="--duration: 6.9s; --delay: 3.8s;" />
+      <circle class="constellation-star" cx="134" cy="719" r="2.1" style="--duration: 8.2s; --delay: 0.2s;" />
+      <circle class="constellation-star" cx="105" cy="785" r="2.3" style="--duration: 7.4s; --delay: 2.2s;" />
+      <circle class="constellation-star" cx="182" cy="795" r="2.8" style="--duration: 9.6s; --delay: 1.9s;" />
+
+      <!-- Созвездие Лебедь / Северный Крест (справа внизу) -->
+      <polyline class="constellation-line" points="845,605 835,675 822,765" />
+      <polyline class="constellation-line" points="775,655 835,675 898,692" />
+      <circle class="constellation-star" cx="845" cy="605" r="2.7" style="--duration: 8.7s; --delay: 1.3s;" />
+      <circle class="constellation-star" cx="835" cy="675" r="2.3" style="--duration: 7.1s; --delay: 3.2s;" />
+      <circle class="constellation-star" cx="822" cy="765" r="2.5" style="--duration: 9.3s; --delay: 0.6s;" />
+      <circle class="constellation-star" cx="775" cy="655" r="2.1" style="--duration: 7.9s; --delay: 2.5s;" />
+      <circle class="constellation-star" cx="898" cy="692" r="2.2" style="--duration: 8.5s; --delay: 4.1s;" />
+    </svg>
+  </div>
+
+  <!-- Положите свой файл music.mp3 в одну папку с этим HTML-файлом -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <header>
+    <div class="music-bar" id="musicToggle" role="button" tabindex="0" aria-label="Включить или выключить музыку">
+      <button class="music-btn" type="button" id="playIcon">▶</button>
+      <span class="music-note-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </span>
+      <div class="equalizer">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <h1>С Новым<br>2027 годом!</h1>
+  </header>
+
+  <div class="center-content">
+    <main class="tree-stage">
+      <div class="tree-glow"></div>
+
+      <svg class="tree-svg" viewBox="0 0 300 365" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="leafGrad1" x1="150" y1="45" x2="150" y2="350" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#174a3a"/>
+            <stop offset="100%" stop-color="#092119"/>
+          </linearGradient>
+          <linearGradient id="leafGrad2" x1="70" y1="100" x2="230" y2="340" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#113b2e"/>
+            <stop offset="100%" stop-color="#071a14"/>
+          </linearGradient>
+          <linearGradient id="goldStroke" x1="0" y1="0" x2="300" y2="380" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff0c2"/>
+            <stop offset="50%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#8c6d14"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Ярус 4 (нижний) -->
+        <polygon points="150,165 32,345 268,345" fill="url(#leafGrad2)" stroke="url(#goldStroke)" stroke-width="1.2"/>
+        <line x1="150" y1="165" x2="195" y2="345" stroke="url(#goldStroke)" stroke-width="0.7" opacity="0.5"/>
+
+        <!-- Ярус 3 -->
+        <polygon points="150,125 52,275 248,275" fill="url(#leafGrad1)" stroke="url(#goldStroke)" stroke-width="1.2"/>
+        <line x1="52" y1="275" x2="198" y2="200" stroke="url(#goldStroke)" stroke-width="0.7" opacity="0.5"/>
+
+        <!-- Ярус 2 -->
+        <polygon points="150,85 75,205 225,205" fill="url(#leafGrad2)" stroke="url(#goldStroke)" stroke-width="1.2"/>
+        <line x1="225" y1="205" x2="115" y2="142" stroke="url(#goldStroke)" stroke-width="0.7" opacity="0.5"/>
+
+        <!-- Ярус 1 (верхний) -->
+        <polygon points="150,48 98,135 202,135" fill="url(#leafGrad1)" stroke="url(#goldStroke)" stroke-width="1.2"/>
+        <line x1="98" y1="135" x2="176" y2="91" stroke="url(#goldStroke)" stroke-width="0.7" opacity="0.5"/>
+
+        <!-- Звезда посажена прямо на макушку ёлки -->
+        <g class="top-star">
+          <path d="M150 23 L153.5 41.5 L172 45 L153.5 48.5 L150 67 L146.5 48.5 L128 45 L146.5 41.5 Z" fill="#fff4d2"/>
+          <circle cx="150" cy="45" r="14" fill="#f7e2a8" opacity="0.25"/>
+        </g>
+      </svg>
+
+      <!-- 5 интерактивных шаров -->
+      <div class="ornament ball-1" data-wish="0" title="Открыть пожелание"></div>
+      <div class="ornament ball-2" data-wish="1" title="Открыть пожелание">
+        <span class="inner-spark">✦</span>
+      </div>
+      <div class="ornament ball-3" data-wish="2" title="Открыть пожелание"></div>
+      <div class="ornament ball-4" data-wish="3" title="Открыть пожелание"></div>
+      <div class="ornament ball-5" data-wish="4" title="Открыть пожелание"></div>
+    </main>
+
+    <p class="subtitle-hint">нажми на любой шар на ёлке</p>
+
+    <footer>
+      <div class="signature-box">
+        <div class="divider-diamond"></div>
+        <p class="signature-text" id="signatureText">
+          С теплом и самыми светлыми пожеланиями в новом году<span class="gold-star-symbol">✦</span>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно -->
+  <div class="modal-backdrop" id="wishModal">
+    <div class="modal-card">
+      <span class="modal-badge" id="modalIcon">✨</span>
+      <h2 class="modal-title" id="modalTitle">Заголовок</h2>
+      <p class="modal-body" id="modalBody">Текст пожелания</p>
+      <button class="modal-close" id="closeModal">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Пожелания для 5 шаров
+    const wishes = [
+      {
+        icon: "✨",
+        title: "Магии моментов",
+        text: "Пусть в новом году будет больше поводов улыбаться просто так — от вкусного кофе утром, случайных встреч и тёплых вечеров."
+      },
+      {
+        icon: "❄️",
+        title: "Лёгкости и вдохновения",
+        text: "Пусть всё задуманное складывается легко, без лишней суеты, а каждый новый месяц приносит маленькое, но приятное открытие."
+      },
+      {
+        icon: "❤️",
+        title: "Тепла рядом",
+        text: "Пусть рядом всегда будут люди, с которыми спокойно, уютно и можно быть собой на все сто процентов."
+      },
+      {
+        icon: "🥂",
+        title: "Смелых мечт",
+        text: "Не бойся загадывать самое смелое — пусть этот год станет тем самым временем, когда «когда-нибудь» превращается в «прямо сейчас»."
+      },
+      {
+        icon: "🎄",
+        title: "Уюта внутри",
+        text: "Желаю внутреннего баланса, сил на всё важное и ощущения, что ты именно там, где нужно."
+      }
+    ];
+
+    // 2. Персонализация через URL (?to=Феликса или ?from=Хёнджина&to=Феликса)
+    const params = new URLSearchParams(window.location.search);
+    const fromName = params.get('from');
+    const toName = params.get('to');
+    const signatureEl = document.getElementById('signatureText');
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    if (toName && fromName) {
+      signatureEl.innerHTML = `<span class="gold-star-symbol">✦</span>С любовью, для ${escapeHTML(toName)} (от ${escapeHTML(fromName)})<span class="gold-star-symbol">✦</span>`;
+    } else if (toName) {
+      signatureEl.innerHTML = `<span class="gold-star-symbol">✦</span>С любовью, для ${escapeHTML(toName)}<span class="gold-star-symbol">✦</span>`;
+    } else if (fromName) {
+      signatureEl.innerHTML = `<span class="gold-star-symbol">✦</span>С любовью, от ${escapeHTML(fromName)}<span class="gold-star-symbol">✦</span>`;
+    }
+
+    // 3. Логика открытия шаров
+    const modal = document.getElementById('wishModal');
+    const modalIcon = document.getElementById('modalIcon');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModal = document.getElementById('closeModal');
+
+    document.querySelectorAll('.ornament').forEach(ball => {
+      ball.addEventListener('click', () => {
+        const index = ball.getAttribute('data-wish');
+        const wish = wishes[index];
+        modalIcon.textContent = wish.icon;
+        modalTitle.textContent = wish.title;
+        modalBody.textContent = wish.text;
+        modal.classList.add('open');
+      });
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    // 4. Управление музыкой (воспроизводит локальный файл music.mp3)
+    const audio = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+    const playIcon = document.getElementById('playIcon');
+    let isPlaying = false;
+
+    musicToggle.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        musicToggle.classList.remove('playing');
+        playIcon.textContent = '▶';
+      } else {
+        audio.play().then(() => {
+          musicToggle.classList.add('playing');
+          playIcon.textContent = '❚❚';
+        }).catch(() => {
+          alert('Положите ваш аудиофайл с названием music.mp3 в ту же папку, где находится index.html.');
+        });
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // 5. Генерация россыпи звёзд разного размера с плавным мерцанием
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 65; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.pow(Math.random(), 1.6) * 3.5 + 1.5;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      if (size > 3.5) {
+        p.style.boxShadow = `0 0 ${size * 2}px rgba(247, 226, 168, 0.7)`;
+      }
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.top = `${Math.random() * 100}%`;
+      p.style.setProperty('--duration', `${Math.random() * 5 + 5.5}s`);
+      p.style.setProperty('--delay', `${Math.random() * 6}s`);
+      particlesContainer.appendChild(p);
+    }
+  </script>
+</body>
+</html>
