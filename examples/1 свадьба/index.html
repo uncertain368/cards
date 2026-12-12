@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Приглашение на свадьбу — Александра и Екатерины</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-cream: #faf7f2;
+    --bg-card: #ffffff;
+    --text-main: #2c2a29;
+    --text-muted: #6e6863;
+    --accent-sage: #7a8b78;
+    --accent-gold: #c5a880;
+    --border-soft: rgba(197, 168, 128, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .serif {
+    font-family: 'Cormorant Garamond', Georgia, "Times New Roman", serif;
+    font-weight: 500;
+  }
+
+  .script-names {
+    font-family: 'Bad Script', cursive;
+    font-weight: 400;
+  }
+
+  /* Кнопка музыки справа сверху */
+  .music-widget {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 200;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 4px 16px rgba(44, 42, 41, 0.08);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.25s ease, transform 0.2s ease, background-color 0.25s ease;
+  }
+
+  .music-widget:hover {
+    border-color: var(--accent-gold);
+    transform: translateY(-1px);
+  }
+
+  .music-widget.playing {
+    background: var(--accent-sage);
+    border-color: var(--accent-sage);
+  }
+
+  .music-widget svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--accent-sage);
+    transition: fill 0.25s ease;
+  }
+
+  .music-widget.playing svg {
+    fill: #ffffff;
+  }
+
+  /* Окантовка страницы как на 2-м фото: тонкая внешняя рамка + пунктирная внутренняя + двойные дуги и миндалевидные листики */
+  .page-frame {
+    position: fixed;
+    inset: 14px;
+    border: 1px solid rgba(197, 168, 128, 0.45);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .page-frame::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed rgba(197, 168, 128, 0.45);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .corner-ornament {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    pointer-events: none;
+  }
+
+  .corner-ornament.tl {
+    top: 0;
+    left: 0;
+    transform: scaleX(-1);
+  }
+
+  .corner-ornament.tr {
+    top: 0;
+    right: 0;
+  }
+
+  .corner-ornament.bl {
+    bottom: 0;
+    left: 0;
+    transform: scale(-1, -1);
+  }
+
+  .corner-ornament.br {
+    bottom: 0;
+    right: 0;
+    transform: scaleY(-1);
+  }
+
+  /* Холст для анимации падающих листиков */
+  #petals-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Конверт-заставка при открытии */
+  .envelope-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #faf7f2 0%, #ede5d8 100%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s;
+  }
+
+  .envelope-overlay.hidden {
+    opacity: 0;
+    transform: scale(1.06);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .envelope-box {
+    position: relative;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(197, 168, 128, 0.45);
+    border-radius: 20px;
+    padding: 46px 36px 34px;
+    max-width: 450px;
+    width: 100%;
+    box-shadow: 0 24px 60px rgba(44, 42, 41, 0.08);
+  }
+
+  .envelope-box::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(197, 168, 128, 0.3);
+    border-radius: 13px;
+    pointer-events: none;
+  }
+
+  .wax-seal-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    width: 132px;
+    height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin: 22px auto 18px;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wax-seal-btn svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 10px 20px rgba(122, 139, 120, 0.28));
+  }
+
+  .seal-caption {
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    opacity: 0.65;
+    margin-top: 4px;
+  }
+
+  /* Основной контейнер */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px 110px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Главный экран */
+  header.hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-frame {
+    position: relative;
+    border: 1px solid rgba(197, 168, 128, 0.45);
+    padding: 68px 42px;
+    border-radius: 220px 220px 18px 18px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(6px);
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(44, 42, 41, 0.05);
+  }
+
+  .hero-frame::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    border: 1px solid rgba(197, 168, 128, 0.35);
+    border-radius: 210px 210px 11px 11px;
+    pointer-events: none;
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    font-size: 20px;
+    color: var(--accent-sage);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .names {
+    font-family: 'Bad Script', cursive;
+    font-weight: 400;
+    font-size: clamp(38px, 7.5vw, 56px);
+    line-height: 1.25;
+    color: var(--text-main);
+    margin: 10px 0;
+  }
+
+  .names span {
+    display: block;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 32px;
+    color: var(--accent-gold);
+    margin: 4px 0;
+  }
+
+  .date-badge {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-soft);
+    font-family: 'Cormorant Garamond', Georgia, "Times New Roman", serif;
+    font-size: 21px;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+  }
+
+  /* Увеличенное расстояние между блоками */
+  section {
+    padding: 76px 0;
+    text-align: center;
+  }
+
+  /* Блоки с тонкой золотой рамочкой, без заливки внутри */
+  .gold-outline-box {
+    border: 1px solid rgba(197, 168, 128, 0.65);
+    border-radius: 14px;
+    padding: 46px 32px;
+    background: transparent;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.85s ease, transform 0.85s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 38px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-main);
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--accent-gold);
+    margin: 0 auto 28px;
+  }
+
+  .lead-text {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* Тайминг дня */
+  .timeline {
+    max-width: 480px;
+    margin: 32px auto 0;
+    text-align: left;
+    position: relative;
+    padding-left: 28px;
+    border-left: 1px solid var(--accent-gold);
+  }
+
+  .timeline-item {
+    margin-bottom: 26px;
+    position: relative;
+  }
+
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 8px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent-sage);
+    border: 2px solid var(--bg-cream);
+  }
+
+  .time-tag {
+    font-family: 'Cormorant Garamond', Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    color: var(--accent-gold);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .event-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 21px;
+    margin-top: 2px;
+    color: var(--text-main);
+  }
+
+  .venue-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-gold);
+  }
+
+  .venue-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+  }
+
+  .venue-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+
+  .venue-address {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--text-muted);
+  }
+
+  .palette {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+  }
+
+  .swatch:hover {
+    transform: translateY(-5px) scale(1.1);
+  }
+
+  @media (max-width: 520px) {
+    .page-frame {
+      inset: 8px;
+    }
+    .corner-ornament {
+      width: 135px;
+      height: 135px;
+    }
+    .hero-frame {
+      padding: 48px 20px;
+      border-radius: 160px 160px 14px 14px;
+    }
+    .hero-frame::before {
+      border-radius: 150px 150px 8px 8px;
+    }
+    section {
+      padding: 58px 0;
+    }
+    .gold-outline-box {
+      padding: 36px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Аудиофайл (положите ваш MP3 рядом с index.html под именем music.mp3) -->
+  <audio id="bg-music" loop preload="metadata">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Кнопка музыки справа сверху -->
+  <button type="button" class="music-widget" id="music-toggle" aria-label="Музыка" title="Включить или выключить музыку">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+  </button>
+
+  <!-- Окантовка страницы точь-в-точь как на втором фото (двойные дуги + заостренные миндалевидные листики) -->
+  <div class="page-frame" aria-hidden="true">
+    <!-- Верхний левый угол -->
+    <svg class="corner-ornament tl" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Длинная золотистая дуга -->
+    <path d="M 42 26 C 122 44, 178 102, 195 210" stroke="#c5a880" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Внутренняя шалфейная дуга и веточки -->
+    <path d="M 106 72 C 118 98, 134 108, 156 114" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M 142 110 C 150 138, 166 156, 186 168" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Листики (точно по референсу) -->
+    <!-- 1. Верхний шалфейный листик на дуге -->
+    <path d="M 106 72 C 92 60, 90 42, 95 31 C 107 32, 115 47, 106 72 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 2. Нижний левый горизонтальный шалфейный листик -->
+    <path d="M 126 105 C 108 109, 94 98, 91 83 C 106 81, 121 90, 126 105 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 3. Центральный вертикальный золотистый листик -->
+    <path d="M 142 110 C 130 96, 130 78, 135 67 C 148 70, 154 88, 142 110 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 4. Нижний наклонный золотистый листик -->
+    <path d="M 160 148 C 142 152, 131 141, 129 128 C 143 126, 155 135, 160 148 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 5. Правый шалфейный листик у золотой дуги -->
+    <path d="M 169 149 C 160 135, 161 119, 167 110 C 179 114, 183 132, 169 149 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+
+    <!-- Декоративные точки -->
+    <circle cx="78" cy="40" r="2.6" fill="#7a8b78" opacity="0.85"/>
+    <circle cx="122" cy="46" r="2.8" fill="#c5a880" opacity="0.85"/>
+    <circle cx="96" cy="108" r="2.4" fill="#c5a880" opacity="0.8"/>
+    <circle cx="176" cy="96" r="3.0" fill="#c5a880" opacity="0.85"/>
+    </svg>
+
+    <!-- Верхний правый угол -->
+    <svg class="corner-ornament tr" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Длинная золотистая дуга -->
+    <path d="M 42 26 C 122 44, 178 102, 195 210" stroke="#c5a880" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Внутренняя шалфейная дуга и веточки -->
+    <path d="M 106 72 C 118 98, 134 108, 156 114" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M 142 110 C 150 138, 166 156, 186 168" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Листики (точно по референсу) -->
+    <!-- 1. Верхний шалфейный листик на дуге -->
+    <path d="M 106 72 C 92 60, 90 42, 95 31 C 107 32, 115 47, 106 72 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 2. Нижний левый горизонтальный шалфейный листик -->
+    <path d="M 126 105 C 108 109, 94 98, 91 83 C 106 81, 121 90, 126 105 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 3. Центральный вертикальный золотистый листик -->
+    <path d="M 142 110 C 130 96, 130 78, 135 67 C 148 70, 154 88, 142 110 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 4. Нижний наклонный золотистый листик -->
+    <path d="M 160 148 C 142 152, 131 141, 129 128 C 143 126, 155 135, 160 148 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 5. Правый шалфейный листик у золотой дуги -->
+    <path d="M 169 149 C 160 135, 161 119, 167 110 C 179 114, 183 132, 169 149 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+
+    <!-- Декоративные точки -->
+    <circle cx="78" cy="40" r="2.6" fill="#7a8b78" opacity="0.85"/>
+    <circle cx="122" cy="46" r="2.8" fill="#c5a880" opacity="0.85"/>
+    <circle cx="96" cy="108" r="2.4" fill="#c5a880" opacity="0.8"/>
+    <circle cx="176" cy="96" r="3.0" fill="#c5a880" opacity="0.85"/>
+    </svg>
+
+    <!-- Нижний левый угол -->
+    <svg class="corner-ornament bl" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Длинная золотистая дуга -->
+    <path d="M 42 26 C 122 44, 178 102, 195 210" stroke="#c5a880" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Внутренняя шалфейная дуга и веточки -->
+    <path d="M 106 72 C 118 98, 134 108, 156 114" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M 142 110 C 150 138, 166 156, 186 168" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Листики (точно по референсу) -->
+    <!-- 1. Верхний шалфейный листик на дуге -->
+    <path d="M 106 72 C 92 60, 90 42, 95 31 C 107 32, 115 47, 106 72 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 2. Нижний левый горизонтальный шалфейный листик -->
+    <path d="M 126 105 C 108 109, 94 98, 91 83 C 106 81, 121 90, 126 105 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 3. Центральный вертикальный золотистый листик -->
+    <path d="M 142 110 C 130 96, 130 78, 135 67 C 148 70, 154 88, 142 110 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 4. Нижний наклонный золотистый листик -->
+    <path d="M 160 148 C 142 152, 131 141, 129 128 C 143 126, 155 135, 160 148 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 5. Правый шалфейный листик у золотой дуги -->
+    <path d="M 169 149 C 160 135, 161 119, 167 110 C 179 114, 183 132, 169 149 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+
+    <!-- Декоративные точки -->
+    <circle cx="78" cy="40" r="2.6" fill="#7a8b78" opacity="0.85"/>
+    <circle cx="122" cy="46" r="2.8" fill="#c5a880" opacity="0.85"/>
+    <circle cx="96" cy="108" r="2.4" fill="#c5a880" opacity="0.8"/>
+    <circle cx="176" cy="96" r="3.0" fill="#c5a880" opacity="0.85"/>
+    </svg>
+
+    <!-- Нижний правый угол -->
+    <svg class="corner-ornament br" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Длинная золотистая дуга -->
+    <path d="M 42 26 C 122 44, 178 102, 195 210" stroke="#c5a880" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Внутренняя шалфейная дуга и веточки -->
+    <path d="M 106 72 C 118 98, 134 108, 156 114" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M 142 110 C 150 138, 166 156, 186 168" stroke="#7a8b78" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Листики (точно по референсу) -->
+    <!-- 1. Верхний шалфейный листик на дуге -->
+    <path d="M 106 72 C 92 60, 90 42, 95 31 C 107 32, 115 47, 106 72 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 2. Нижний левый горизонтальный шалфейный листик -->
+    <path d="M 126 105 C 108 109, 94 98, 91 83 C 106 81, 121 90, 126 105 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+    <!-- 3. Центральный вертикальный золотистый листик -->
+    <path d="M 142 110 C 130 96, 130 78, 135 67 C 148 70, 154 88, 142 110 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 4. Нижний наклонный золотистый листик -->
+    <path d="M 160 148 C 142 152, 131 141, 129 128 C 143 126, 155 135, 160 148 Z" fill="rgba(216, 199, 178, 0.45)" stroke="#c5a880" stroke-width="1.2"/>
+    <!-- 5. Правый шалфейный листик у золотой дуги -->
+    <path d="M 169 149 C 160 135, 161 119, 167 110 C 179 114, 183 132, 169 149 Z" fill="rgba(154, 168, 151, 0.35)" stroke="#7a8b78" stroke-width="1.2"/>
+
+    <!-- Декоративные точки -->
+    <circle cx="78" cy="40" r="2.6" fill="#7a8b78" opacity="0.85"/>
+    <circle cx="122" cy="46" r="2.8" fill="#c5a880" opacity="0.85"/>
+    <circle cx="96" cy="108" r="2.4" fill="#c5a880" opacity="0.8"/>
+    <circle cx="176" cy="96" r="3.0" fill="#c5a880" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <!-- Падающие листики -->
+  <canvas id="petals-canvas"></canvas>
+
+  <!-- Стартовый экран-конверт -->
+  <div class="envelope-overlay" id="envelope">
+    <div class="envelope-box">
+      <p class="subtitle" style="margin-bottom: 8px;">Приглашение на свадьбу</p>
+      <h1 class="script-names" style="font-size: 36px; line-height: 1.25; color: var(--text-main);">Александра <span style="font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--accent-gold);">&amp;</span> Екатерины</h1>
+
+      <button class="wax-seal-btn" id="open-card" aria-label="Открыть приглашение">
+        <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sageWax" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#98a896"/>
+              <stop offset="50%" stop-color="#7a8b78"/>
+              <stop offset="85%" stop-color="#5b6959"/>
+              <stop offset="100%" stop-color="#455143"/>
+            </radialGradient>
+            <radialGradient id="sageWaxInner" cx="62%" cy="65%" r="65%">
+              <stop offset="0%" stop-color="#849582"/>
+              <stop offset="65%" stop-color="#687866"/>
+              <stop offset="100%" stop-color="#4e5b4c"/>
+            </radialGradient>
+            <linearGradient id="goldRelief" x1="20%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#efe0c6"/>
+              <stop offset="35%" stop-color="#c5a880"/>
+              <stop offset="70%" stop-color="#9e8057"/>
+              <stop offset="100%" stop-color="#dec5a0"/>
+            </linearGradient>
+            <linearGradient id="waxRimLight" x1="15%" y1="10%" x2="80%" y2="90%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.45)"/>
+              <stop offset="45%" stop-color="rgba(255,255,255,0.05)"/>
+              <stop offset="100%" stop-color="rgba(44,42,41,0.35)"/>
+            </linearGradient>
+            <filter id="sealEmboss" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.6" flood-color="#343d33" flood-opacity="0.6"/>
+              <feDropShadow dx="-0.8" dy="-0.8" stdDeviation="0.8" flood-color="#f5ead6" flood-opacity="0.45"/>
+            </filter>
+          </defs>
+
+          <path d="M110,12
+                   C131,11 146,20 163,28
+                   C181,37 198,52 203,72
+                   C208,91 205,112 206,131
+                   C207,151 196,172 180,185
+                   C164,198 144,204 123,207
+                   C103,210 81,208 63,198
+                   C44,188 26,172 19,151
+                   C12,130 14,106 18,85
+                   C22,64 33,43 51,31
+                   C69,19 89,13 110,12 Z"
+                fill="url(#sageWax)"/>
+
+          <path d="M110,15
+                   C130,14 145,23 161,31
+                   C178,39 194,54 199,73
+                   C204,91 201,111 202,130
+                   C203,149 192,169 177,181
+                   C162,194 143,200 123,203
+                   C103,206 82,204 65,194
+                   C47,184 30,169 23,149
+                   C16,129 18,106 22,86
+                   C26,66 36,46 53,34
+                   C70,22 90,16 110,15 Z"
+                fill="none" stroke="url(#waxRimLight)" stroke-width="5"/>
+
+          <circle cx="110" cy="110" r="73" fill="url(#sageWaxInner)"/>
+
+          <g filter="url(#sealEmboss)">
+            <circle cx="110" cy="110" r="72" fill="none" stroke="url(#goldRelief)" stroke-width="4.5"/>
+            <circle cx="110" cy="110" r="65" fill="none" stroke="url(#goldRelief)" stroke-width="1.8" opacity="0.85"/>
+
+            <path d="M110,50
+                     C118,65 123,82 119,104
+                     C117,114 114,121 113,128
+                     L107,128
+                     C106,121 103,114 101,104
+                     C97,82 102,65 110,50 Z"
+                  fill="url(#goldRelief)"/>
+            <path d="M110,58 L110,124" stroke="#7d6340" stroke-width="1.2" opacity="0.6"/>
+
+            <path d="M104,126
+                     C96,104 82,88 68,94
+                     C57,99 56,114 66,121
+                     C73,126 81,121 79,113
+                     C78,108 73,107 71,110
+                     C69,105 74,101 80,103
+                     C89,106 95,116 99,128 Z"
+                  fill="url(#goldRelief)"/>
+
+            <path d="M116,126
+                     C124,104 138,88 152,94
+                     C163,99 164,114 154,121
+                     C147,126 139,121 141,113
+                     C142,108 147,107 149,110
+                     C151,105 146,101 140,103
+                     C131,106 125,116 121,128 Z"
+                  fill="url(#goldRelief)"/>
+
+            <rect x="93" y="127" width="34" height="5.5" rx="2.5" fill="url(#goldRelief)"/>
+            <line x1="95" y1="129.8" x2="125" y2="129.8" stroke="#7d6340" stroke-width="1" opacity="0.55"/>
+
+            <path d="M107,133 L113,133 L116,158 L110,167 L104,158 Z" fill="url(#goldRelief)"/>
+            <path d="M102,133 C98,143 92,150 84,153 C91,156 99,151 104,142 Z" fill="url(#goldRelief)"/>
+            <path d="M118,133 C122,143 128,150 136,153 C129,156 121,151 116,142 Z" fill="url(#goldRelief)"/>
+          </g>
+        </svg>
+      </button>
+
+      <p class="seal-caption">Нажмите на сургучную печать</p>
+    </div>
+  </div>
+
+  <!-- Главный экран -->
+  <header class="hero">
+    <div class="hero-frame reveal">
+      <div class="subtitle">Приглашение на свадьбу</div>
+      <h1 class="names">
+        Александра
+        <span>&amp;</span>
+        Екатерины
+      </h1>
+      <div class="date-badge">14 АВГУСТА 2027</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Приветствие -->
+    <section class="reveal">
+      <div class="gold-outline-box">
+        <h2>Дорогие родные и друзья!</h2>
+        <div class="divider"></div>
+        <p class="lead-text">
+          Совсем скоро состоится один из самых важных дней в нашей жизни — день рождения нашей семьи. Мы будем бесконечно счастливы разделить эту радость вместе с вами!
+        </p>
+      </div>
+    </section>
+
+    <!-- Тайминг -->
+    <section class="reveal">
+      <div class="gold-outline-box">
+        <h2>Программа дня</h2>
+        <div class="divider"></div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="time-tag">15:30</div>
+            <div class="event-title">Сбор гостей и фуршет</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-tag">16:30</div>
+            <div class="event-title">Выездная церемония</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-tag">18:00</div>
+            <div class="event-title">Праздничный ужин</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-tag">22:30</div>
+            <div class="event-title">Свадебный торт и бенгальские огни</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Дресс-код -->
+    <section class="reveal">
+      <div class="gold-outline-box">
+        <h2>Дресс-код</h2>
+        <div class="divider"></div>
+        <p class="lead-text">
+          Нам будет очень приятно, если в своих нарядах вы поддержите природную палитру нашего праздника:
+        </p>
+        <div class="palette">
+          <div class="swatch" style="background: #f3ede4;" title="Молочный"></div>
+          <div class="swatch" style="background: #d8c7b2;" title="Песочный"></div>
+          <div class="swatch" style="background: #c5a880;" title="Теплое золото"></div>
+          <div class="swatch" style="background: #9aa897;" title="Шалфей"></div>
+          <div class="swatch" style="background: #61705f;" title="Оливковый"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Локация (без заливки фона, как остальные блоки) -->
+    <section class="reveal">
+      <div class="gold-outline-box">
+        <div class="venue-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2"/>
+          </svg>
+        </div>
+        <h2>Место проведения</h2>
+        <div class="divider"></div>
+        <div class="venue-name">Усадьба «Лесной Берег»</div>
+        <p class="venue-address" id="address-text">Загородный парк, Зеленая аллея, 12</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Управление музыкой
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+    let isPlaying = false;
+
+    function toggleMusic() {
+      if (!isPlaying) {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicToggle.classList.add('playing');
+        }).catch(() => {});
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        musicToggle.classList.remove('playing');
+      }
+    }
+
+    musicToggle.addEventListener('click', toggleMusic);
+
+    // 1. Открытие конверта
+    const openBtn = document.getElementById('open-card');
+    const envelope = document.getElementById('envelope');
+    openBtn.addEventListener('click', () => {
+      envelope.classList.add('hidden');
+      if (!isPlaying) {
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicToggle.classList.add('playing');
+        }).catch(() => {});
+      }
+      setTimeout(() => {
+        document.querySelectorAll('.reveal').forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight) el.classList.add('visible');
+        });
+      }, 200);
+    });
+
+    // 2. Плавное появление блоков при прокрутке
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+    reveals.forEach(el => observer.observe(el));
+
+    // 3. Анимация падающих живых листиков на Canvas
+    const canvas = document.getElementById('petals-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const petals = Array.from({ length: 22 }, (_, i) => ({
+      x: ((i + 0.5) / 22) * width + (Math.random() - 0.5) * 40,
+      y: Math.random() * height,
+      size: 6 + Math.random() * 5,
+      speedY: 0.45 + Math.random() * 0.55,
+      swayAmp: 0.35 + Math.random() * 0.35,
+      swayFreq: 0.012 + Math.random() * 0.01,
+      phase: Math.random() * Math.PI * 2,
+      angle: (Math.random() - 0.5) * 0.8,
+      spin: (Math.random() - 0.5) * 0.014,
+      color: Math.random() > 0.45 ? 'rgba(122, 139, 120, 0.32)' : 'rgba(197, 168, 128, 0.34)'
+    }));
+
+    function drawLeaf(p) {
+      const len = p.size;
+      const wid = p.size * 0.52;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -len);
+      ctx.bezierCurveTo(wid, -len * 0.45, wid, len * 0.45, 0, len);
+      ctx.bezierCurveTo(-wid, len * 0.45, -wid, -len * 0.45, 0, -len);
+      ctx.closePath();
+
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, width, height);
+      petals.forEach(p => {
+        p.phase += p.swayFreq;
+        p.y += p.speedY;
+        p.x += Math.sin(p.phase) * p.swayAmp;
+        p.angle += p.spin + Math.cos(p.phase) * 0.004;
+
+        if (p.y > height + 16) {
+          p.y = -16;
+          p.x = Math.random() * width;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        drawLeaf(p);
+        ctx.restore();
+      });
+      requestAnimationFrame(animatePetals);
+    }
+    animatePetals();
+  </script>
+</body>
+</html>
