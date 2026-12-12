@@ -1,0 +1,1207 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Днём Рождения!</title>
+<style>
+  :root {
+    --scene-scale: 1;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #fdf6ec;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    color: #3d2c2e;
+  }
+  /* Светлая, тёплая, праздничная комната */
+  .room {
+    position: relative;
+    width: 100%;
+    min-height: 155vh;
+    background: radial-gradient(circle at 50% 48%, #fffdf9 0%, #faebd7 52%, #f1d2b1 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* Потолочная зона для гирлянды и шариков */
+  .ceiling-zone {
+    position: relative;
+    width: 100%;
+    height: 60vh;
+    background: linear-gradient(180deg, rgba(228, 194, 160, 0.42) 0%, rgba(255, 253, 249, 0) 100%);
+    z-index: 10;
+  }
+  /* Гирлянда под потолком (рисуется по реальной ширине — лампочки всегда круглые) */
+  .garland-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    pointer-events: none;
+    z-index: 6;
+    display: block;
+  }
+  .bulb-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: haloPulse 2.4s infinite alternate ease-in-out;
+  }
+  .garland-svg g:nth-of-type(even) .bulb-halo { animation-delay: 0.9s; }
+  @keyframes haloPulse {
+    0% { opacity: 0.4; transform: scale(0.92); }
+    100% { opacity: 0.9; transform: scale(1.08); }
+  }
+  /* Воздушные шарики */
+  .balloons-container {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    width: 100%;
+    height: 55vh;
+    z-index: 25;
+  }
+  .balloon-wrapper {
+    position: absolute;
+    cursor: pointer;
+    transform-origin: bottom center;
+    animation: floatBalloon 11s ease-in-out infinite;
+    filter: drop-shadow(0 14px 18px rgba(130, 80, 50, 0.22));
+    transition: filter 0.25s;
+  }
+  .balloon-wrapper:hover {
+    filter: drop-shadow(0 18px 26px rgba(180, 90, 50, 0.38)) brightness(1.06);
+  }
+  .balloon-body {
+    width: 98px;
+    height: 118px;
+    border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+    position: relative;
+    box-shadow: inset -14px -16px 26px rgba(0, 0, 0, 0.22);
+  }
+  .balloon-knot {
+    width: 16px;
+    height: 10px;
+    margin: -1px auto 0;
+    clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+  }
+  .balloon-ribbon {
+    width: 28px;
+    height: 145px;
+    margin: 0 auto;
+    display: block;
+  }
+  @keyframes floatBalloon {
+    0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+    50% { transform: translateY(-7px) rotate(0.8deg); }
+  }
+  /* Центральная зона стены */
+  .wall-zone {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    z-index: 8;
+    padding: 0 15px 40px;
+  }
+  /* Растяжка "С ДНЁМ РОЖДЕНИЯ!" */
+  .bunting-wrapper {
+    position: relative;
+    width: min(880px, 95vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: -45px;
+    margin-bottom: 65px;
+    z-index: 12;
+  }
+  .bunting-line {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(6px, 1.2vw, 14px);
+    padding-top: 8px;
+  }
+  .bunting-line::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: -18px;
+    right: -18px;
+    height: 18px;
+    border-bottom: 2.5px solid #c59b27;
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .flag-pennant {
+    position: relative;
+    z-index: 2;
+    width: clamp(36px, 5.4vw, 58px);
+    height: clamp(50px, 7.5vw, 78px);
+    background: linear-gradient(160deg, #d62828 0%, #9e191e 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: clamp(20px, 3.3vw, 33px);
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(80, 10, 15, 0.35);
+    filter: drop-shadow(0 6px 9px rgba(90, 55, 30, 0.25));
+    transform-origin: top center;
+    animation: swayFlag 3.5s ease-in-out infinite alternate;
+  }
+  .flag-pennant::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(160deg, #c9242b 0%, #8f1419 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 77%, 50% 98%, 0 77%);
+    z-index: -1;
+    border-top: 1px solid rgba(255, 225, 160, 0.45);
+  }
+  .flag-pennant:nth-child(2n) { animation-delay: 0.4s; }
+  .flag-pennant:nth-child(3n) { animation-delay: 0.8s; }
+  @keyframes swayFlag {
+    from { transform: rotate(-1.8deg); }
+    to { transform: rotate(1.8deg); }
+  }
+  /* Два больших арочных окна */
+  .window-frame {
+    position: absolute;
+    top: -15px;
+    width: 245px;
+    height: 350px;
+    background: linear-gradient(180deg, #cbe4f8 0%, #e7f3fc 100%);
+    border: 12px solid #ffffff;
+    border-radius: 122px 122px 8px 8px;
+    box-shadow: 0 14px 34px rgba(120, 85, 50, 0.16);
+    overflow: hidden;
+    z-index: 3;
+  }
+  .window-left { left: 5%; }
+  .window-right { right: 5%; }
+  .window-frame .sill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: #f5ebe0;
+    z-index: 3;
+  }
+  .window-frame::before {
+    content: '';
+    position: absolute;
+    top: 52%;
+    left: 0;
+    width: 100%;
+    height: 7px;
+    background: #ffffff;
+    z-index: 2;
+  }
+  .window-frame::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 7px;
+    height: 100%;
+    background: #ffffff;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .sun-rays {
+    position: absolute;
+    top: -25px;
+    right: -25px;
+    width: 140px;
+    height: 140px;
+    background: radial-gradient(circle, rgba(255, 243, 176, 0.95) 0%, rgba(255, 243, 176, 0) 70%);
+    border-radius: 50%;
+  }
+  /* Нижняя зона: пол и единая масштабируемая сцена */
+  .floor-zone {
+    position: relative;
+    width: 100%;
+    height: calc(315px * var(--scene-scale));
+    z-index: 15;
+  }
+  /* Деревянный пол (на всю ширину, высота масштабируется вместе со сценой) */
+  .floor {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: calc(190px * var(--scene-scale));
+    background: linear-gradient(180deg, #d4a373 0%, #bc8a5f 45%, #9c6644 100%);
+    border-top: calc(10px * var(--scene-scale)) solid #f5ebe0;
+    z-index: 1;
+  }
+  /* Сцена фиксированной компоновки: мишка, диван, подарки и стол
+     масштабируются как единая картинка и никогда не съезжают друг относительно друга */
+  .scene {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 1320px;
+    height: 315px;
+    transform: translateX(-50%) scale(var(--scene-scale));
+    transform-origin: bottom center;
+    z-index: 2;
+  }
+  /* Большой плюшевый мишка — сидит ровно, мягкая обводка */
+  .teddy-bear {
+    position: absolute;
+    left: 1.5%;
+    bottom: 92px;
+    width: 245px;
+    height: 295px;
+    z-index: 11;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 16px rgba(65, 38, 18, 0.22));
+  }
+  /* Небольшой диванчик за столом — глубокий зелёный, в тон подарку и банту */
+  .sofa {
+    position: absolute;
+    bottom: 126px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 680px;
+    height: 180px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .sofa-shadow {
+    position: absolute;
+    bottom: -8px;
+    left: 6%;
+    right: 6%;
+    height: 20px;
+    background: radial-gradient(ellipse at center, rgba(60, 35, 18, 0.3) 0%, rgba(60, 35, 18, 0) 70%);
+  }
+  .sofa-back {
+    position: absolute;
+    top: 0;
+    left: 42px;
+    right: 42px;
+    height: 112px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 82px, rgba(20, 40, 36, 0.22) 82px, rgba(20, 40, 36, 0.22) 86px),
+      linear-gradient(180deg, #5d8a7e 0%, #41625c 100%);
+    border-radius: 26px 26px 10px 10px;
+    border-top: 3px solid rgba(212, 175, 55, 0.55);
+    box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.14), inset 0 -10px 16px rgba(15, 35, 30, 0.28), 0 8px 18px rgba(50, 40, 25, 0.18);
+  }
+  .sofa-pillow {
+    position: absolute;
+    bottom: 72px;
+    width: 74px;
+    height: 62px;
+    border-radius: 14px;
+    box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.25), inset 0 -6px 10px rgba(0, 0, 0, 0.18), 0 5px 10px rgba(30, 30, 20, 0.2);
+  }
+  .sofa-pillow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(60, 40, 20, 0.3);
+  }
+  .sofa-pillow-gold {
+    left: 92px;
+    background: linear-gradient(150deg, #e9c46a 0%, #d4a338 100%);
+    transform: rotate(-6deg);
+  }
+  .sofa-pillow-red {
+    right: 92px;
+    background: linear-gradient(150deg, #c1444a 0%, #8f1d22 100%);
+    transform: rotate(5deg);
+  }
+  .sofa-seat {
+    position: absolute;
+    bottom: 34px;
+    left: 54px;
+    right: 54px;
+    height: 52px;
+    background: linear-gradient(180deg, #6a9a88 0%, #4a6e64 100%);
+    border-radius: 14px;
+    box-shadow: inset 0 5px 8px rgba(255, 255, 255, 0.18), inset 0 -6px 10px rgba(15, 35, 30, 0.25), 0 6px 12px rgba(40, 30, 18, 0.2);
+  }
+  .sofa-seat::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: rgba(20, 40, 36, 0.25);
+  }
+  .sofa-arm {
+    position: absolute;
+    bottom: 30px;
+    width: 64px;
+    height: 120px;
+    background: linear-gradient(180deg, #63917f 0%, #3c5a54 100%);
+    border-radius: 28px 28px 12px 12px;
+    box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.16), inset -6px -8px 14px rgba(15, 35, 30, 0.3), 0 8px 14px rgba(50, 40, 25, 0.2);
+  }
+  .sofa-arm-left { left: 0; }
+  .sofa-arm-right { right: 0; }
+  .sofa-base {
+    position: absolute;
+    bottom: 22px;
+    left: 34px;
+    right: 34px;
+    height: 26px;
+    background: linear-gradient(180deg, #40605a 0%, #354f52 100%);
+    border-radius: 8px;
+    box-shadow: 0 6px 10px rgba(40, 30, 18, 0.22);
+  }
+  .sofa-leg {
+    position: absolute;
+    bottom: 0;
+    width: 13px;
+    height: 24px;
+    background: linear-gradient(90deg, #7f4f24, #9c6644, #582f0e);
+    clip-path: polygon(0 0, 100% 0, 76% 100%, 24% 100%);
+  }
+  .sofa-leg-1 { left: 58px; }
+  .sofa-leg-2 { right: 58px; }
+  .sofa-leg-3 { left: 32%; }
+  .sofa-leg-4 { right: 32%; }
+  /* Стол с укороченными ножками */
+  .table-group {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 560px;
+    height: 180px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .table-top {
+    width: 100%;
+    height: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f3e9dc 100%);
+    border-radius: 12px 12px 3px 3px;
+    box-shadow: 0 6px 16px rgba(90, 55, 30, 0.16);
+    position: relative;
+    z-index: 6;
+    border-bottom: 3px solid #d4af37;
+  }
+  .table-cloth {
+    width: 92%;
+    height: 82px;
+    background: repeating-linear-gradient(
+      90deg,
+      #fffcf7 0px,
+      #fffcf7 28px,
+      #f5ebe0 28px,
+      #f5ebe0 56px
+    );
+    border-radius: 0 0 14px 14px;
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 12px 24px rgba(70, 40, 20, 0.22);
+  }
+  .table-legs {
+    width: 82%;
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    bottom: 0;
+    height: 150px;
+    z-index: 2;
+  }
+  .leg {
+    width: 18px;
+    height: 100%;
+    background: linear-gradient(90deg, #7f4f24, #9c6644, #582f0e);
+    border-radius: 0 0 8px 8px;
+  }
+  /* Торт на подставке с 3 аккуратными свечками */
+  .cake-stand-group {
+    position: absolute;
+    top: -162px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 15;
+    cursor: pointer;
+    transition: transform 0.25s;
+  }
+  .cake-stand-group:hover {
+    transform: translateX(-50%) scale(1.03);
+  }
+  .candles {
+    display: flex;
+    gap: 16px;
+    margin-bottom: -2px;
+    z-index: 6;
+  }
+  .candle {
+    width: 6px;
+    height: 26px;
+    background: repeating-linear-gradient(45deg, #fff, #fff 3px, #e07a5f 3px, #e07a5f 6px);
+    border-radius: 2.5px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+  .candle::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1.5px;
+    height: 4px;
+    background: #6b4a3a;
+    border-radius: 1px;
+  }
+  .flame {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 13px;
+    background: radial-gradient(ellipse at bottom, #ffffff 0%, #ffd166 45%, #f77f00 90%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: 0 0 10px #fcbf49, 0 0 18px rgba(247, 127, 0, 0.8);
+    animation: flicker 0.16s infinite alternate;
+  }
+  @keyframes flicker {
+    0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+    100% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+  }
+  /* Оба коржа однотонные, одного кораллового цвета */
+  .cake-tier-top {
+    width: 132px;
+    height: 48px;
+    background: #f4978e;
+    border-radius: 12px 12px 0 0;
+    position: relative;
+  }
+  .cake-tier-bottom {
+    width: 192px;
+    height: 58px;
+    background: #f4978e;
+    border-radius: 12px 12px 4px 4px;
+    position: relative;
+    box-shadow: 0 6px 15px rgba(120, 60, 60, 0.2);
+  }
+  .cream-drip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    background: #ffffff;
+    border-radius: 12px 12px 14px 14px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
+  }
+  .cake-plate {
+    width: 230px;
+    height: 12px;
+    background: linear-gradient(90deg, #d4af37, #f9e29c, #d4af37);
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+  .cake-pedestal {
+    width: 44px;
+    height: 22px;
+    background: linear-gradient(90deg, #b89225, #f3d98b, #b89225);
+    clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+  }
+  /* Подарочные коробки */
+  .gift-item {
+    position: absolute;
+    bottom: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 12;
+    filter: drop-shadow(0 12px 16px rgba(60, 35, 18, 0.28));
+  }
+  .gift-bow-svg {
+    width: 54px;
+    height: 24px;
+    margin-bottom: -3px;
+    z-index: 3;
+    display: block;
+  }
+  .gift-lid {
+    width: calc(var(--box-w) + 10px);
+    height: 16px;
+    background: var(--box-lid);
+    border-radius: 4px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+  }
+  .gift-lid::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 14px;
+    transform: translateX(-50%);
+    background: var(--ribbon-color);
+  }
+  .gift-body {
+    width: var(--box-w);
+    height: var(--box-h);
+    background: var(--box-bg);
+    border-radius: 0 0 6px 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gift-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 14px;
+    transform: translateX(-50%);
+    background: var(--ribbon-color);
+  }
+  .gift-body::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 48%;
+    height: 12px;
+    transform: translateY(-50%);
+    background: var(--ribbon-color);
+    opacity: 0.92;
+  }
+  .gift-pos-1 {
+    left: 14%;
+    bottom: 64px;
+    --box-w: 84px;
+    --box-h: 70px;
+    --box-bg: linear-gradient(135deg, #d62828, #9e191e);
+    --box-lid: linear-gradient(135deg, #e63946, #b5171e);
+    --ribbon-color: #f9d47e;
+  }
+  .gift-pos-2 {
+    left: calc(14% + 72px);
+    bottom: 52px;
+    z-index: 13;
+    --box-w: 62px;
+    --box-h: 50px;
+    --box-bg: linear-gradient(135deg, #fffdf9, #f2e2c4);
+    --box-lid: linear-gradient(135deg, #ffffff, #ebd5b0);
+    --ribbon-color: #c92a2a;
+  }
+  .gift-pos-3 {
+    right: 11%;
+    bottom: 68px;
+    --box-w: 84px;
+    --box-h: 68px;
+    --box-bg: linear-gradient(135deg, #52796f, #354f52);
+    --box-lid: linear-gradient(135deg, #6b9080, #405d5e);
+    --ribbon-color: #f4d58d;
+  }
+  /* Модальное окно с открыткой */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 30, 25, 0.55);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    padding: 20px;
+  }
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .wish-card {
+    background: linear-gradient(155deg, #ffffff 0%, #fdf6ec 100%);
+    color: #3d2c2e;
+    max-width: 450px;
+    width: 100%;
+    padding: 36px 30px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow:
+      0 24px 60px rgba(60, 35, 20, 0.35),
+      inset 0 0 0 2px #e6ccb2;
+    position: relative;
+    animation: popCard 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popCard {
+    from { transform: scale(0.75); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .wish-icon {
+    font-size: 46px;
+    margin-bottom: 14px;
+  }
+  .wish-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 23px;
+    line-height: 1.45;
+    color: #7f292b;
+    margin-bottom: 26px;
+  }
+  .close-btn {
+    background: linear-gradient(135deg, #c85a53, #9e2a2b);
+    color: #fff;
+    border: none;
+    padding: 11px 30px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(158, 42, 43, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .close-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(158, 42, 43, 0.4);
+  }
+  /* Конфетти */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    z-index: 400;
+    pointer-events: none;
+  }
+  /* Кнопка плеера */
+  .player-pill {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    background: rgba(255, 250, 242, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid #cfa86e;
+    border-radius: 999px;
+    padding: 11px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    z-index: 350;
+    box-shadow: 0 8px 22px rgba(110, 72, 40, 0.18);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .player-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 26px rgba(110, 72, 40, 0.25);
+    background: #fffdf9;
+  }
+  .eq-dots {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 12px;
+  }
+  .eq-dots span {
+    display: block;
+    width: 4px;
+    height: 4px;
+    background: #c59b5f;
+    border-radius: 1px;
+    transition: background 0.2s;
+  }
+  .player-pill.playing .eq-dots span {
+    background: #b8292f;
+    animation: eqBounce 0.7s infinite alternate ease-in-out;
+  }
+  .player-pill.playing .eq-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .player-pill.playing .eq-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes eqBounce {
+    0% { height: 4px; }
+    100% { height: 12px; }
+  }
+  .player-label-main {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: #9e2a2b;
+    text-transform: uppercase;
+  }
+  .player-label-state {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #a68a6d;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .player-pill.playing .player-label-state {
+    color: #52796f;
+  }
+  @media (max-width: 768px) {
+    .window-frame {
+      width: 135px;
+      height: 205px;
+      top: 10px;
+      border-width: 7px;
+      border-radius: 68px 68px 6px 6px;
+    }
+    .window-left { left: 3%; }
+    .window-right { right: 3%; }
+    .bunting-wrapper {
+      margin-top: -15px;
+      margin-bottom: 45px;
+    }
+    .balloon-body {
+      width: 72px;
+      height: 88px;
+    }
+    .balloon-ribbon {
+      height: 105px;
+    }
+    .player-pill {
+      right: 14px;
+      bottom: 14px;
+      padding: 9px 16px;
+      gap: 9px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="room">
+    <!-- Верхняя зона потолка -->
+    <div class="ceiling-zone">
+      <svg class="garland-svg" id="garlandSvg" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="warmLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff8d6" stop-opacity="1"/>
+            <stop offset="50%" stop-color="#ffd166" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#ffbe0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g id="garlandLayer"></g>
+      </svg>
+      <div class="balloons-container" id="balloonsContainer"></div>
+    </div>
+    <!-- Стена с двумя окнами и растяжкой -->
+    <div class="wall-zone">
+      <div class="window-frame window-left">
+        <div class="sill"></div>
+      </div>
+      <div class="window-frame window-right">
+        <div class="sun-rays"></div>
+        <div class="sill"></div>
+      </div>
+      <div class="bunting-wrapper">
+        <div class="bunting-line">
+          <div class="flag-pennant">С</div>
+          <div style="width: 16px;"></div>
+          <div class="flag-pennant">Д</div>
+          <div class="flag-pennant">Н</div>
+          <div class="flag-pennant">Ё</div>
+          <div class="flag-pennant">М</div>
+        </div>
+        <div class="bunting-line">
+          <div class="flag-pennant">Р</div>
+          <div class="flag-pennant">О</div>
+          <div class="flag-pennant">Ж</div>
+          <div class="flag-pennant">Д</div>
+          <div class="flag-pennant">Е</div>
+          <div class="flag-pennant">Н</div>
+          <div class="flag-pennant">И</div>
+          <div class="flag-pennant">Я</div>
+          <div class="flag-pennant">!</div>
+        </div>
+      </div>
+    </div>
+    <!-- Нижняя зона: пол и единая масштабируемая сцена -->
+    <div class="floor-zone">
+      <div class="floor"></div>
+      <div class="scene">
+        <!-- Плюшевый мишка: сидит ровно, симметрично, мягкая обводка -->
+        <svg class="teddy-bear" viewBox="0 0 260 310" xmlns="http://www.w3.org/2000/svg">
+          <!-- Уши -->
+          <circle cx="80" cy="50" r="25" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="80" cy="50" r="13" fill="#c28359"/>
+          <circle cx="180" cy="50" r="25" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="180" cy="50" r="13" fill="#c28359"/>
+          <!-- Руки по бокам, симметрично -->
+          <ellipse cx="73" cy="185" rx="20" ry="43" transform="rotate(12 73 185)" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+          <ellipse cx="187" cy="185" rx="20" ry="43" transform="rotate(-12 187 185)" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+          <!-- Туловище: ровная симметричная грушевидная форма -->
+          <path d="M130,126 C96,126 72,164 72,206 C72,246 98,268 130,268 C162,268 188,246 188,206 C188,164 164,126 130,126 Z" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Светлое пузико -->
+          <ellipse cx="130" cy="208" rx="35" ry="44" fill="#c28359" opacity="0.85"/>
+          <!-- Нижние лапы вытянуты вперёд, сидит устойчиво -->
+          <g transform="rotate(-6 96 258)">
+            <ellipse cx="96" cy="258" rx="30" ry="22" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+            <ellipse cx="96" cy="260" rx="16" ry="12" fill="#c28359"/>
+          </g>
+          <g transform="rotate(6 164 258)">
+            <ellipse cx="164" cy="258" rx="30" ry="22" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+            <ellipse cx="164" cy="260" rx="16" ry="12" fill="#c28359"/>
+          </g>
+          <!-- Голова -->
+          <ellipse cx="130" cy="92" rx="57" ry="51" fill="#9c5930" stroke="#6f3d1f" stroke-opacity="0.45" stroke-width="2"/>
+          <!-- Светлая мордочка -->
+          <ellipse cx="130" cy="108" rx="24" ry="17" fill="#c28359"/>
+          <!-- Румянец -->
+          <circle cx="97" cy="105" r="6.5" fill="rgba(224, 122, 95, 0.35)"/>
+          <circle cx="163" cy="105" r="6.5" fill="rgba(224, 122, 95, 0.35)"/>
+          <!-- Глаза-бусинки с бликами -->
+          <circle cx="107" cy="86" r="4.5" fill="#38200f"/>
+          <circle cx="108.5" cy="84.5" r="1.4" fill="rgba(255,255,255,0.85)"/>
+          <circle cx="153" cy="86" r="4.5" fill="#38200f"/>
+          <circle cx="154.5" cy="84.5" r="1.4" fill="rgba(255,255,255,0.85)"/>
+          <!-- Носик и улыбка -->
+          <path d="M122,100 Q130,96 138,100 Q137,108 130,111 Q123,108 122,100 Z" fill="#38200f"/>
+          <path d="M130,111 L130,118 M120,116 Q130,124 140,116" fill="none" stroke="#38200f" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Пышный бордово-красный бант на шее -->
+          <g transform="translate(130, 150)">
+            <path d="M-8,6 L-34,46 L-21,42 L-14,50 L-2,10 Z" fill="#8b0f14" stroke="#5a0a0e" stroke-opacity="0.5" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8,6 L34,46 L21,42 L14,50 L2,10 Z" fill="#8b0f14" stroke="#5a0a0e" stroke-opacity="0.5" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M-6,-2 C-26,-22 -58,-18 -54,4 C-51,22 -24,20 -6,6 Z" fill="#9e141a" stroke="#5a0a0e" stroke-opacity="0.5" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M-12,1 C-26,-8 -42,-5 -42,3" fill="none" stroke="#68090d" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6,-2 C26,-22 58,-18 54,4 C51,22 24,20 6,6 Z" fill="#9e141a" stroke="#5a0a0e" stroke-opacity="0.5" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12,1 C26,-8 42,-5 42,3" fill="none" stroke="#68090d" stroke-width="2" stroke-linecap="round"/>
+            <rect x="-11" y="-8" width="22" height="19" rx="7" fill="#b01920" stroke="#5a0a0e" stroke-opacity="0.5" stroke-width="2"/>
+          </g>
+        </svg>
+        <!-- Небольшой диванчик за столом -->
+        <div class="sofa">
+          <div class="sofa-shadow"></div>
+          <div class="sofa-back"></div>
+          <div class="sofa-pillow sofa-pillow-gold"></div>
+          <div class="sofa-pillow sofa-pillow-red"></div>
+          <div class="sofa-seat"></div>
+          <div class="sofa-base"></div>
+          <div class="sofa-arm sofa-arm-left"></div>
+          <div class="sofa-arm sofa-arm-right"></div>
+          <div class="sofa-leg sofa-leg-1"></div>
+          <div class="sofa-leg sofa-leg-2"></div>
+          <div class="sofa-leg sofa-leg-3"></div>
+          <div class="sofa-leg sofa-leg-4"></div>
+        </div>
+        <!-- Подарок 1 -->
+        <div class="gift-item gift-pos-1">
+          <svg class="gift-bow-svg" viewBox="0 0 64 28">
+            <path d="M32,23 C19,6 4,6 7,18 C9,24 22,25 32,23 Z" fill="#f9d47e" stroke="#d4a338" stroke-width="1.3"/>
+            <path d="M32,23 C45,6 60,6 57,18 C55,24 42,25 32,23 Z" fill="#f9d47e" stroke="#d4a338" stroke-width="1.3"/>
+            <path d="M27,23 L19,28 M37,23 L45,28" stroke="#e5b84b" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="27" y="17" width="10" height="9" rx="3" fill="#eab946" stroke="#c89624" stroke-width="1"/>
+          </svg>
+          <div class="gift-lid"></div>
+          <div class="gift-body"></div>
+        </div>
+        <!-- Подарок 2 -->
+        <div class="gift-item gift-pos-2">
+          <svg class="gift-bow-svg" viewBox="0 0 64 28">
+            <path d="M32,23 C19,6 4,6 7,18 C9,24 22,25 32,23 Z" fill="#d62828" stroke="#9e191e" stroke-width="1.3"/>
+            <path d="M32,23 C45,6 60,6 57,18 C55,24 42,25 32,23 Z" fill="#d62828" stroke="#9e191e" stroke-width="1.3"/>
+            <path d="M27,23 L19,28 M37,23 L45,28" stroke="#b5171e" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="27" y="17" width="10" height="9" rx="3" fill="#c92a2a" stroke="#8f1419" stroke-width="1"/>
+          </svg>
+          <div class="gift-lid"></div>
+          <div class="gift-body"></div>
+        </div>
+        <!-- Подарок 3 -->
+        <div class="gift-item gift-pos-3">
+          <svg class="gift-bow-svg" viewBox="0 0 64 28">
+            <path d="M32,23 C19,6 4,6 7,18 C9,24 22,25 32,23 Z" fill="#f4d58d" stroke="#cfa346" stroke-width="1.3"/>
+            <path d="M32,23 C45,6 60,6 57,18 C55,24 42,25 32,23 Z" fill="#f4d58d" stroke="#cfa346" stroke-width="1.3"/>
+            <path d="M27,23 L19,28 M37,23 L45,28" stroke="#dfba5c" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="27" y="17" width="10" height="9" rx="3" fill="#e5be58" stroke="#be9432" stroke-width="1"/>
+          </svg>
+          <div class="gift-lid"></div>
+          <div class="gift-body"></div>
+        </div>
+        <div class="table-group">
+          <div class="cake-stand-group" title="Нажми на торт!" onclick="triggerCakeConfetti()">
+            <div class="candles">
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+            </div>
+            <div class="cake-tier-top">
+              <div class="cream-drip"></div>
+            </div>
+            <div class="cake-tier-bottom">
+              <div class="cream-drip"></div>
+            </div>
+            <div class="cake-plate"></div>
+            <div class="cake-pedestal"></div>
+          </div>
+          <div class="table-top"></div>
+          <div class="table-cloth"></div>
+          <div class="table-legs">
+            <div class="leg"></div>
+            <div class="leg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Модальное окно с открыткой-поздравлением -->
+  <div class="modal-overlay" id="wishModal" onclick="closeModal(event)">
+    <div class="wish-card">
+      <div class="wish-icon" id="wishIcon">✨</div>
+      <div class="wish-text" id="wishText">Текст поздравления</div>
+      <button class="close-btn" onclick="closeModalDirect()">Спасибо!</button>
+    </div>
+  </div>
+  <!-- Кнопка плеера -->
+  <button class="player-pill" id="musicBtn" onclick="toggleMusic()" type="button">
+    <span class="eq-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <span class="player-label-main">МУЗЫКА</span>
+    <span class="player-label-state" id="musicState">ВЫКЛ</span>
+  </button>
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+<script>
+  // Единый масштаб всей нижней сцены: мишка, диван, подарки и стол
+  // всегда сохраняют своё взаимное расположение на любом экране
+  const SCENE_DESIGN_WIDTH = 1320;
+  function updateSceneScale() {
+    const s = window.innerWidth / SCENE_DESIGN_WIDTH;
+    document.documentElement.style.setProperty('--scene-scale', s.toFixed(4));
+  }
+  // Гирлянда строится по фактической ширине экрана (1 единица SVG = 1 пиксель),
+  // поэтому лампочки остаются круглыми при любом масштабе
+  const garlandSvg = document.getElementById('garlandSvg');
+  const garlandLayer = document.getElementById('garlandLayer');
+  let garlandWidth = 0;
+  function buildGarland() {
+    const w = Math.max(300, Math.round(garlandSvg.getBoundingClientRect().width || window.innerWidth));
+    if (w === garlandWidth) return;
+    garlandWidth = w;
+    garlandSvg.setAttribute('viewBox', '0 0 ' + w + ' 120');
+    const swags = Math.max(2, Math.round(w / 480));
+    const sw = (w + 20) / swags;
+    const startX = -10;
+    const sag = sw >= 380 ? 66 : 54;
+    let d = 'M-10,12';
+    let bulbs = '';
+    for (let i = 0; i < swags; i++) {
+      const ax = startX + i * sw;
+      const bx = startX + (i + 1) * sw;
+      const ay = i === 0 ? 12 : 14;
+      const by = i === swags - 1 ? 12 : 14;
+      const cx = (ax + bx) / 2;
+      d += ' Q' + cx.toFixed(1) + ',' + sag + ' ' + bx.toFixed(1) + ',' + by;
+      const ts = sw >= 380 ? [0.15, 0.32, 0.5, 0.68, 0.85] : [0.22, 0.5, 0.78];
+      for (let j = 0; j < ts.length; j++) {
+        const t = ts[j];
+        const mt = 1 - t;
+        const px = mt * mt * ax + 2 * mt * t * cx + t * t * bx;
+        const py = mt * mt * ay + 2 * mt * t * sag + t * t * by;
+        const mid = t === 0.5;
+        const r = mid ? 9 : 8.5;
+        const hr = mid ? 30 : 28;
+        const fill = (i + j) % 2 === 0 ? '#fff3b0' : '#ffe169';
+        bulbs += '<g transform="translate(' + px.toFixed(1) + ', ' + (py + 5).toFixed(1) + ')">' +
+          '<circle class="bulb-halo" r="' + hr + '" fill="url(#warmLight)"/>' +
+          '<rect x="-3.5" y="-8" width="7" height="7" rx="1.5" fill="#6c584c"/>' +
+          '<circle cx="0" cy="5" r="' + r + '" fill="' + fill + '" stroke="#f4a261" stroke-width="1.3"/></g>';
+      }
+    }
+    garlandLayer.innerHTML = '<path d="' + d + '" fill="none" stroke="#9c7a5c" stroke-width="1.6"/>' + bulbs;
+  }
+  function handleResize() {
+    updateSceneScale();
+    buildGarland();
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(handleResize));
+  handleResize();
+  window.addEventListener('load', () => {
+    handleResize();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+  });
+  // 9 ярких шариков под потолком (6 с поздравлениями, 3 с конфетти)
+  const balloonsData = [
+    { left: '6%',  top: '14%', color1: '#ff595e', color2: '#d62828', type: 'wish', icon: '🎂', text: 'Пусть каждый новый день приносит повод для искренней улыбки, вдохновения и тёплых встреч!' },
+    { left: '17%', top: '4%',  color1: '#ffca3a', color2: '#f77f00', type: 'confetti' },
+    { left: '28%', top: '18%', color1: '#1982c4', color2: '#1d3557', type: 'wish', icon: '✨', text: 'Желаю крепкого здоровья, неиссякаемой энергии и исполнения самых смелых и заветных желаний!' },
+    { left: '39%', top: '6%',  color1: '#ff4d8d', color2: '#c9184a', type: 'wish', icon: '🥂', text: 'Пусть в жизни всегда будет место для ярких эмоций, уюта, гармонии и приятных сюрпризов!' },
+    { left: '50%', top: '20%', color1: '#06d6a0', color2: '#048a81', type: 'confetti' },
+    { left: '61%', top: '5%',  color1: '#9b5de5', color2: '#5a189a', type: 'wish', icon: '🌟', text: 'Пусть удача сопровождает во всех начинаниях, а рядом всегда будут любящие и верные люди!' },
+    { left: '72%', top: '17%', color1: '#ff7b00', color2: '#d00000', type: 'wish', icon: '🎁', text: 'Желаю незабываемых путешествий, лёгкости на душе и счастья в каждом моменте!' },
+    { left: '82%', top: '7%',  color1: '#00bbf9', color2: '#0077b6', type: 'confetti' },
+    { left: '90%', top: '19%', color1: '#f15bb5', color2: '#9d4edd', type: 'wish', icon: '💖', text: 'С Днём Рождения! Пусть этот год станет самым светлым, добрым и запоминающимся!' }
+  ];
+  const balloonsContainer = document.getElementById('balloonsContainer');
+  balloonsData.forEach((b, index) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'balloon-wrapper';
+    wrapper.style.left = b.left;
+    wrapper.style.top = b.top;
+    wrapper.style.animationDelay = (index * 1.1) + 's';
+    const body = document.createElement('div');
+    body.className = 'balloon-body';
+    body.style.background = `radial-gradient(circle at 38% 35%, ${b.color1}, ${b.color2})`;
+    const knot = document.createElement('div');
+    knot.className = 'balloon-knot';
+    knot.style.background = b.color2;
+    const ribbon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ribbon.setAttribute('class', 'balloon-ribbon');
+    ribbon.setAttribute('viewBox', '0 0 28 145');
+    ribbon.innerHTML = '<path d="M14,0 Q22,24 14,48 T14,96 T14,145" fill="none" stroke="rgba(155, 112, 72, 0.72)" stroke-width="2"/>';
+    wrapper.appendChild(body);
+    wrapper.appendChild(knot);
+    wrapper.appendChild(ribbon);
+    wrapper.addEventListener('click', () => popBalloon(wrapper, b));
+    balloonsContainer.appendChild(wrapper);
+  });
+  function playPopSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.11);
+      gain.gain.setValueAtTime(0.45, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    } catch (err) {}
+  }
+  function popBalloon(element, data) {
+    if (element.dataset.popped) return;
+    element.dataset.popped = 'true';
+    playPopSound();
+    const rect = element.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 3;
+    element.style.transition = 'transform 0.12s ease-out, opacity 0.12s';
+    element.style.transform = 'scale(1.4)';
+    element.style.opacity = '0';
+    setTimeout(() => element.remove(), 130);
+    if (data.type === 'confetti') {
+      spawnConfetti(centerX, centerY, 60);
+    } else {
+      spawnConfetti(centerX, centerY, 22);
+      setTimeout(() => {
+        showWish(data.icon, data.text);
+      }, 170);
+    }
+  }
+  function spawnConfetti(x, y, count) {
+    const colors = ['#ff595e', '#ffca3a', '#1982c4', '#06d6a0', '#ff4d8d', '#d4af37', '#9b5de5'];
+    for (let i = 0; i < count; i++) {
+      const conf = document.createElement('div');
+      conf.className = 'confetti';
+      conf.style.left = x + 'px';
+      conf.style.top = y + 'px';
+      conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(conf);
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = 4 + Math.random() * 9;
+      let vx = Math.cos(angle) * velocity;
+      let vy = Math.sin(angle) * velocity - 4;
+      let posX = x;
+      let posY = y;
+      let rot = Math.random() * 360;
+      let opacity = 1;
+      function animateConf() {
+        posX += vx;
+        posY += vy;
+        vy += 0.34;
+        vx *= 0.98;
+        rot += 8;
+        opacity -= 0.015;
+        conf.style.transform = `translate(${posX - x}px, ${posY - y}px) rotate(${rot}deg)`;
+        conf.style.opacity = opacity;
+        if (opacity > 0 && posY < window.innerHeight + 50) {
+          requestAnimationFrame(animateConf);
+        } else {
+          conf.remove();
+        }
+      }
+      requestAnimationFrame(animateConf);
+    }
+  }
+  function triggerCakeConfetti() {
+    const cake = document.querySelector('.cake-stand-group').getBoundingClientRect();
+    spawnConfetti(cake.left + cake.width / 2, cake.top + 35, 45);
+  }
+  function showWish(icon, text) {
+    document.getElementById('wishIcon').textContent = icon;
+    document.getElementById('wishText').textContent = text;
+    document.getElementById('wishModal').classList.add('active');
+  }
+  function closeModal(e) {
+    if (e.target.id === 'wishModal') {
+      closeModalDirect();
+    }
+  }
+  function closeModalDirect() {
+    document.getElementById('wishModal').classList.remove('active');
+  }
+  // Управление музыкой
+  const bgMusic = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  const musicState = document.getElementById('musicState');
+  let isPlaying = false;
+  function toggleMusic() {
+    if (!isPlaying) {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.add('playing');
+        musicState.textContent = 'ВКЛ';
+      }).catch(() => {
+        alert('Положите ваш MP3-файл в папку с открыткой и назовите его music.mp3');
+      });
+    } else {
+      bgMusic.pause();
+      isPlaying = false;
+      musicBtn.classList.remove('playing');
+      musicState.textContent = 'ВЫКЛ';
+    }
+  }
+</script>
+</body>
+</html>
